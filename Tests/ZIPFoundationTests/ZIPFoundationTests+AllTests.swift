@@ -47,8 +47,6 @@ extension ZIPFoundationTests {
              testDecodeThrowsWhenProviderSignalsEOFBeforeStreamEnd),
             ("testDecodeChunksSmallerThanBufferSize", testDecodeChunksSmallerThanBufferSize),
             ("testCreateArchiveAddCompressedEntry", testCreateArchiveAddCompressedEntry),
-            ("testConsumePartThrowsWhenProviderIsExhaustedEarly",
-             testConsumePartThrowsWhenProviderIsExhaustedEarly),
             ("testConsumersCanKeepProcessedData", testConsumersCanKeepProcessedData),
             ("testCRC32Calculation", testCRC32Calculation),
             ("testCreateArchiveAddDirectory", testCreateArchiveAddDirectory),

@@ -12,29 +12,18 @@ import Foundation
 
 extension Entry.LocalFileHeader {
     var data: Data {
-        var localFileHeaderSignature = self.localFileHeaderSignature
-        var versionNeededToExtract = self.versionNeededToExtract
-        var generalPurposeBitFlag = self.generalPurposeBitFlag
-        var compressionMethod = self.compressionMethod
-        var lastModFileTime = self.lastModFileTime
-        var lastModFileDate = self.lastModFileDate
-        var crc32 = self.crc32
-        var compressedSize = self.compressedSize
-        var uncompressedSize = self.uncompressedSize
-        var fileNameLength = self.fileNameLength
-        var extraFieldLength = self.extraFieldLength
         var data = Data()
-        withUnsafePointer(to: &localFileHeaderSignature, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &versionNeededToExtract, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &generalPurposeBitFlag, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &compressionMethod, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &lastModFileTime, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &lastModFileDate, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &crc32, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &compressedSize, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &uncompressedSize, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &fileNameLength, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &extraFieldLength, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
+        data.append(little: self.localFileHeaderSignature)
+        data.append(little: self.versionNeededToExtract)
+        data.append(little: self.generalPurposeBitFlag)
+        data.append(little: self.compressionMethod)
+        data.append(little: self.lastModFileTime)
+        data.append(little: self.lastModFileDate)
+        data.append(little: self.crc32)
+        data.append(little: self.compressedSize)
+        data.append(little: self.uncompressedSize)
+        data.append(little: self.fileNameLength)
+        data.append(little: self.extraFieldLength)
         data.append(self.fileNameData)
         data.append(self.extraFieldData)
         return data
@@ -62,8 +51,10 @@ extension Entry.LocalFileHeader {
         subRangeStart += Int(self.fileNameLength)
         subRangeEnd = subRangeStart + Int(self.extraFieldLength)
         self.extraFieldData = additionalData.subdata(in: subRangeStart..<subRangeEnd)
-        if let zip64ExtendedInformation = Entry.ZIP64ExtendedInformation.scanForZIP64Field(in: self.extraFieldData,
-                                                                                           fields: self.validFields) {
+        if let zip64ExtendedInformation = Entry.ZIP64ExtendedInformation.scanForZIP64Field(
+            in: self.extraFieldData,
+            fields: self.validFields
+        ) {
             self.extraFields = [zip64ExtendedInformation]
         }
     }
@@ -71,41 +62,24 @@ extension Entry.LocalFileHeader {
 
 extension Entry.CentralDirectoryStructure {
     var data: Data {
-        var centralDirectorySignature = self.centralDirectorySignature
-        var versionMadeBy = self.versionMadeBy
-        var versionNeededToExtract = self.versionNeededToExtract
-        var generalPurposeBitFlag = self.generalPurposeBitFlag
-        var compressionMethod = self.compressionMethod
-        var lastModFileTime = self.lastModFileTime
-        var lastModFileDate = self.lastModFileDate
-        var crc32 = self.crc32
-        var compressedSize = self.compressedSize
-        var uncompressedSize = self.uncompressedSize
-        var fileNameLength = self.fileNameLength
-        var extraFieldLength = self.extraFieldLength
-        var fileCommentLength = self.fileCommentLength
-        var diskNumberStart = self.diskNumberStart
-        var internalFileAttributes = self.internalFileAttributes
-        var externalFileAttributes = self.externalFileAttributes
-        var relativeOffsetOfLocalHeader = self.relativeOffsetOfLocalHeader
         var data = Data()
-        withUnsafePointer(to: &centralDirectorySignature, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &versionMadeBy, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &versionNeededToExtract, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &generalPurposeBitFlag, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &compressionMethod, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &lastModFileTime, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &lastModFileDate, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &crc32, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &compressedSize, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &uncompressedSize, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &fileNameLength, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &extraFieldLength, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &fileCommentLength, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &diskNumberStart, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &internalFileAttributes, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &externalFileAttributes, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &relativeOffsetOfLocalHeader, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
+        data.append(little: self.centralDirectorySignature)
+        data.append(little: self.versionMadeBy)
+        data.append(little: self.versionNeededToExtract)
+        data.append(little: self.generalPurposeBitFlag)
+        data.append(little: self.compressionMethod)
+        data.append(little: self.lastModFileTime)
+        data.append(little: self.lastModFileDate)
+        data.append(little: self.crc32)
+        data.append(little: self.compressedSize)
+        data.append(little: self.uncompressedSize)
+        data.append(little: self.fileNameLength)
+        data.append(little: self.extraFieldLength)
+        data.append(little: self.fileCommentLength)
+        data.append(little: self.diskNumberStart)
+        data.append(little: self.internalFileAttributes)
+        data.append(little: self.externalFileAttributes)
+        data.append(little: self.relativeOffsetOfLocalHeader)
         data.append(self.fileNameData)
         data.append(self.extraFieldData)
         data.append(self.fileCommentData)
@@ -143,8 +117,10 @@ extension Entry.CentralDirectoryStructure {
         subRangeStart += Int(self.extraFieldLength)
         subRangeEnd = subRangeStart + Int(self.fileCommentLength)
         self.fileCommentData = additionalData.subdata(in: subRangeStart..<subRangeEnd)
-        if let zip64ExtendedInformation = Entry.ZIP64ExtendedInformation.scanForZIP64Field(in: self.extraFieldData,
-                                                                                           fields: self.validFields) {
+        if let zip64ExtendedInformation = Entry.ZIP64ExtendedInformation.scanForZIP64Field(
+            in: self.extraFieldData,
+            fields: self.validFields
+        ) {
             self.extraFields = [zip64ExtendedInformation]
         }
     }
@@ -154,7 +130,6 @@ extension Entry.DataDescriptor {
     init?(data: Data, additionalDataProvider provider: (Int) throws -> Data) {
         guard data.count == Self.size else { return nil }
         let signature: UInt32 = data.scanValue(start: 0)
-        // The DataDescriptor signature is not mandatory so we have to re-arrange the input data if it is missing.
         self.hasSignature = signature == self.dataDescriptorSignature
         var readOffset = self.hasSignature ? 4 : 0
         self.crc32 = data.scanValue(start: readOffset)
@@ -162,14 +137,9 @@ extension Entry.DataDescriptor {
         self.compressedSize = data.scanValue(start: readOffset)
         readOffset += Self.memoryLengthOfSize
         self.uncompressedSize = data.scanValue(start: readOffset)
-        // Our add(_ entry:) methods always maintain compressed & uncompressed
-        // sizes and so we don't need a data descriptor for newly added entries.
-        // Data descriptors of already existing entries are manually preserved
-        // when copying those entries to the tempArchive during remove(_ entry:).
         self.data = Data()
     }
 
-    /// Checks if the sizes of the receiver are the sizes that the central directory states for its entry.
     func matchesSizes(of centralDirectoryStructure: Entry.CentralDirectoryStructure) -> Bool {
         return UInt64(self.compressedSize) == centralDirectoryStructure.effectiveCompressedSize
             && UInt64(self.uncompressedSize) == centralDirectoryStructure.effectiveUncompressedSize

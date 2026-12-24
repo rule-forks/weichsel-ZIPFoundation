@@ -8,10 +8,10 @@
 //  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
 //
 
-import Foundation
+public import Foundation
 
-let zip64EOCDRecordStructSignature = 0x06064b50
-let zip64EOCDLocatorStructSignature = 0x07064b50
+let zip64EOCDRecordStructSignature = 0x0606_4b50
+let zip64EOCDLocatorStructSignature = 0x0706_4b50
 
 extension Archive {
     struct ZIP64EndOfCentralDirectory {
@@ -31,7 +31,6 @@ extension Archive {
         let sizeOfCentralDirectory: UInt64
         let offsetToStartOfCentralDirectory: UInt64
         let zip64ExtensibleDataSector: Data
-        static let size = 56
     }
 
     struct ZIP64EndOfCentralDirectoryLocator: DataSerializable {
@@ -39,33 +38,22 @@ extension Archive {
         let numberOfDiskWithZIP64EOCDRecordStart: UInt32
         let relativeOffsetOfZIP64EOCDRecord: UInt64
         let totalNumberOfDisk: UInt32
-        static let size = 20
     }
 }
 
 extension Archive.ZIP64EndOfCentralDirectoryRecord {
     var data: Data {
-        var zip64EOCDRecordSignature = self.zip64EOCDRecordSignature
-        var sizeOfZIP64EOCDRecord = self.sizeOfZIP64EndOfCentralDirectoryRecord
-        var versionMadeBy = self.versionMadeBy
-        var versionNeededToExtract = self.versionNeededToExtract
-        var numberOfDisk = self.numberOfDisk
-        var numberOfDiskStart = self.numberOfDiskStart
-        var totalNumberOfEntriesOnDisk = self.totalNumberOfEntriesOnDisk
-        var totalNumberOfEntriesInCD = self.totalNumberOfEntriesInCentralDirectory
-        var sizeOfCD = self.sizeOfCentralDirectory
-        var offsetToStartOfCD = self.offsetToStartOfCentralDirectory
         var data = Data()
-        withUnsafePointer(to: &zip64EOCDRecordSignature, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &sizeOfZIP64EOCDRecord, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &versionMadeBy, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &versionNeededToExtract, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &numberOfDisk, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &numberOfDiskStart, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &totalNumberOfEntriesOnDisk, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &totalNumberOfEntriesInCD, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &sizeOfCD, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &offsetToStartOfCD, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
+        data.append(little: self.zip64EOCDRecordSignature)
+        data.append(little: self.sizeOfZIP64EndOfCentralDirectoryRecord)
+        data.append(little: self.versionMadeBy)
+        data.append(little: self.versionNeededToExtract)
+        data.append(little: self.numberOfDisk)
+        data.append(little: self.numberOfDiskStart)
+        data.append(little: self.totalNumberOfEntriesOnDisk)
+        data.append(little: self.totalNumberOfEntriesInCentralDirectory)
+        data.append(little: self.sizeOfCentralDirectory)
+        data.append(little: self.offsetToStartOfCentralDirectory)
         data.append(self.zip64ExtensibleDataSector)
         return data
     }
@@ -76,9 +64,6 @@ extension Archive.ZIP64EndOfCentralDirectoryRecord {
         self.sizeOfZIP64EndOfCentralDirectoryRecord = data.scanValue(start: 4)
         self.versionMadeBy = data.scanValue(start: 12)
         self.versionNeededToExtract = data.scanValue(start: 14)
-        // Note: The ZIP spec recommends versionNeededToExtract >= 4.5 for ZIP64,
-        // but some producers (e.g. Microsoft Outlook OLM export) write valid ZIP64
-        // structures with a lower version. We accept the record if the signature matches.
         self.numberOfDisk = data.scanValue(start: 16)
         self.numberOfDiskStart = data.scanValue(start: 20)
         self.totalNumberOfEntriesOnDisk = data.scanValue(start: 24)
@@ -88,11 +73,13 @@ extension Archive.ZIP64EndOfCentralDirectoryRecord {
         self.zip64ExtensibleDataSector = Data()
     }
 
-    init(record: Archive.ZIP64EndOfCentralDirectoryRecord,
-         numberOfEntriesOnDisk: UInt64,
-         numberOfEntriesInCD: UInt64,
-         sizeOfCentralDirectory: UInt64,
-         offsetToStartOfCD: UInt64) {
+    init(
+        record: Archive.ZIP64EndOfCentralDirectoryRecord,
+        numberOfEntriesOnDisk: UInt64,
+        numberOfEntriesInCD: UInt64,
+        sizeOfCentralDirectory: UInt64,
+        offsetToStartOfCD: UInt64
+    ) {
         self.sizeOfZIP64EndOfCentralDirectoryRecord = record.sizeOfZIP64EndOfCentralDirectoryRecord
         self.versionMadeBy = record.versionMadeBy
         self.versionNeededToExtract = record.versionNeededToExtract
@@ -108,15 +95,11 @@ extension Archive.ZIP64EndOfCentralDirectoryRecord {
 
 extension Archive.ZIP64EndOfCentralDirectoryLocator {
     var data: Data {
-        var zip64EOCDLocatorSignature = self.zip64EOCDLocatorSignature
-        var numberOfDiskWithZIP64EOCD = self.numberOfDiskWithZIP64EOCDRecordStart
-        var offsetOfZIP64EOCDRecord = self.relativeOffsetOfZIP64EOCDRecord
-        var totalNumberOfDisk = self.totalNumberOfDisk
         var data = Data()
-        withUnsafePointer(to: &zip64EOCDLocatorSignature, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &numberOfDiskWithZIP64EOCD, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &offsetOfZIP64EOCDRecord, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
-        withUnsafePointer(to: &totalNumberOfDisk, { data.append(UnsafeBufferPointer(start: $0, count: 1))})
+        data.append(little: self.zip64EOCDLocatorSignature)
+        data.append(little: self.numberOfDiskWithZIP64EOCDRecordStart)
+        data.append(little: self.relativeOffsetOfZIP64EOCDRecord)
+        data.append(little: self.totalNumberOfDisk)
         return data
     }
 
@@ -139,13 +122,20 @@ extension Archive.ZIP64EndOfCentralDirectory {
     var data: Data { record.data + locator.data }
 }
 
-/// Properties that represent the maximum value of each field
-var maxUInt32 = UInt32.max
-var maxUInt16 = UInt16.max
+nonisolated(unsafe) var maxUInt32 = UInt32.max
+nonisolated(unsafe) var maxUInt16 = UInt16.max
 
-var maxCompressedSize: UInt32 { maxUInt32 }
-var maxUncompressedSize: UInt32 { maxUInt32 }
-var maxOffsetOfLocalFileHeader: UInt32 { maxUInt32 }
-var maxOffsetOfCentralDirectory: UInt32 { maxUInt32 }
-var maxSizeOfCentralDirectory: UInt32 { maxUInt32 }
-var maxTotalNumberOfEntries: UInt16 { maxUInt16 }
+var maxCompressedSize: UInt32 { unsafe maxUInt32 }
+var maxUncompressedSize: UInt32 { unsafe maxUInt32 }
+var maxOffsetOfLocalFileHeader: UInt32 { unsafe maxUInt32 }
+var maxOffsetOfCentralDirectory: UInt32 { unsafe maxUInt32 }
+var maxSizeOfCentralDirectory: UInt32 { unsafe maxUInt32 }
+var maxTotalNumberOfEntries: UInt16 { unsafe maxUInt16 }
+
+extension Archive.ZIP64EndOfCentralDirectoryRecord {
+    static let size = 56
+}
+
+extension Archive.ZIP64EndOfCentralDirectoryLocator {
+    static let size = 20
+}

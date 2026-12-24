@@ -8,18 +8,16 @@
 //  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
 //
 
-import Foundation
+public import Foundation
+
 #if canImport(Android)
-import Android
+    import Android
 #endif
 
-// The Swift Android SDK imports `FILE` as opaque; everywhere else
-// (including Windows MSVC, where it's `_iobuf`) it's a typed struct so
-// we can take a typed pointer.
 #if os(Android)
-public typealias FILEPointer = OpaquePointer
+    @unsafe public typealias FILEPointer = OpaquePointer
 #else
-public typealias FILEPointer = UnsafeMutablePointer<FILE>
+    @unsafe public typealias FILEPointer = UnsafeMutablePointer<FILE>
 #endif
 
 protocol DataSerializable {
@@ -29,32 +27,47 @@ protocol DataSerializable {
 }
 
 extension Data {
-    public enum DataError: Error {
+    public enum DataError: Swift.Error {
         case unreadableFile
         case unwritableFile
     }
 
+    mutating func append<T: FixedWidthInteger>(little value: T) {
+        Swift.withUnsafeBytes(of: value.littleEndian) { unsafe self.append(contentsOf: $0) }
+    }
+
     func scanValue<T>(start: Int) -> T {
-        return self.withUnsafeBytes {
-            $0.loadUnaligned(fromByteOffset: start, as: T.self)
+        return unsafe self.withUnsafeBytes {
+            unsafe $0.loadUnaligned(fromByteOffset: start, as: T.self)
         }
     }
 
-    static func readStruct<T>(from file: FILEPointer, at offset: UInt64)
-    -> T? where T: DataSerializable {
+    static func readStruct<T>(
+        from file: FILEPointer,
+        at offset: UInt64
+    )
+        -> T? where T: DataSerializable
+    {
         guard offset <= Int64.max else { return nil }
-        fseeko(file, zip_off_t(offset), SEEK_SET)
-        guard let data = try? self.readChunk(of: T.size, from: file) else {
+        unsafe fseeko(file, zip_off_t(offset), SEEK_SET)
+        guard let data = unsafe try? self.readChunk(of: T.size, from: file) else {
             return nil
         }
-        let structure = T(data: data, additionalDataProvider: { (additionalDataSize) -> Data in
-            return try self.readChunk(of: additionalDataSize, from: file)
-        })
-        return structure
+        return T(
+            data: data,
+            additionalDataProvider: { additionalDataSize -> Data in
+                return unsafe try self.readChunk(of: additionalDataSize, from: file)
+            }
+        )
     }
 
-    static func consumePart(of size: Int64, chunkSize: Int, skipCRC32: Bool = false,
-                            provider: Provider, consumer: Consumer) throws -> CRC32 {
+    static func consumePart(
+        of size: Int64,
+        chunkSize: Int,
+        skipCRC32: Bool = false,
+        provider: Provider,
+        consumer: Consumer
+    ) throws -> CRC32 {
         var checksum = CRC32(0)
         guard size > 0 else {
             try consumer(Data())
@@ -68,7 +81,6 @@ extension Data {
             let remainingSize = size - bytesRead
             chunkSize = remainingSize < chunkSize ? Int(remainingSize) : chunkSize
             let data = try provider(bytesRead, chunkSize)
-            // `size` can't be trusted. Stop when the provider runs dry before `size` is reached.
             guard data.isEmpty == false else { throw DataError.unreadableFile }
             try consumer(data)
             if !skipCRC32 {
@@ -82,56 +94,60 @@ extension Data {
     static func readChunk(of size: Int, from file: FILEPointer) throws -> Data {
         let alignment = MemoryLayout<UInt>.alignment
         #if swift(>=4.1)
-        let bytes = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: alignment)
+            let bytes = UnsafeMutableRawPointer.allocate(byteCount: size, alignment: alignment)
         #else
-        let bytes = UnsafeMutableRawPointer.allocate(bytes: size, alignedTo: alignment)
+            let bytes = UnsafeMutableRawPointer.allocate(bytes: size, alignedTo: alignment)
         #endif
-        let bytesRead = fread(bytes, 1, size, file)
-        let error = ferror(file)
+        let bytesRead = unsafe fread(bytes, 1, size, file)
+        let error = unsafe ferror(file)
         if error > 0 {
-            bytes.deallocate()
+            unsafe bytes.deallocate()
             throw DataError.unreadableFile
         }
         #if swift(>=4.1)
-        return Data(bytesNoCopy: bytes, count: bytesRead, deallocator: .custom({ buf, _ in buf.deallocate() }))
+            return unsafe Data(bytesNoCopy: bytes, count: bytesRead, deallocator: .custom({ buf, _ in unsafe buf.deallocate() }))
         #else
-        let deallocator = Deallocator.custom({ buf, _ in buf.deallocate(bytes: size, alignedTo: 1) })
-        return Data(bytesNoCopy: bytes, count: bytesRead, deallocator: deallocator)
+            let deallocator = Deallocator.custom({ buf, _ in buf.deallocate(bytes: size, alignedTo: 1) })
+            return Data(bytesNoCopy: bytes, count: bytesRead, deallocator: deallocator)
         #endif
     }
 
     static func write(chunk: Data, to file: FILEPointer) throws -> Int {
         var sizeWritten: Int = 0
-        chunk.withUnsafeBytes { (rawBufferPointer) in
+        unsafe chunk.withUnsafeBytes { rawBufferPointer in
             if let baseAddress = rawBufferPointer.baseAddress, rawBufferPointer.count > 0 {
-                let pointer = baseAddress.assumingMemoryBound(to: UInt8.self)
-                sizeWritten = fwrite(pointer, 1, chunk.count, file)
+                let pointer = unsafe baseAddress.assumingMemoryBound(to: UInt8.self)
+                sizeWritten = unsafe fwrite(pointer, 1, chunk.count, file)
             }
         }
-        let error = ferror(file)
+        let error = unsafe ferror(file)
         if error > 0 {
             throw DataError.unwritableFile
         }
         return sizeWritten
     }
 
-    static func writeLargeChunk(_ chunk: Data, size: UInt64, bufferSize: Int,
-                                to file: FILEPointer) throws -> UInt64 {
+    static func writeLargeChunk(
+        _ chunk: Data,
+        size: UInt64,
+        bufferSize: Int,
+        to file: FILEPointer
+    ) throws -> UInt64 {
         var sizeWritten: UInt64 = 0
-        chunk.withUnsafeBytes { (rawBufferPointer) in
+        unsafe chunk.withUnsafeBytes { rawBufferPointer in
             if let baseAddress = rawBufferPointer.baseAddress, rawBufferPointer.count > 0 {
-                let pointer = baseAddress.assumingMemoryBound(to: UInt8.self)
+                let pointer = unsafe baseAddress.assumingMemoryBound(to: UInt8.self)
 
                 while sizeWritten < size {
                     let remainingSize = size - sizeWritten
                     let chunkSize = Swift.min(Int(remainingSize), bufferSize)
-                    let curPointer = pointer.advanced(by: Int(sizeWritten))
-                    fwrite(curPointer, 1, chunkSize, file)
+                    let curPointer = unsafe pointer.advanced(by: Int(sizeWritten))
+                    unsafe fwrite(curPointer, 1, chunkSize, file)
                     sizeWritten += UInt64(chunkSize)
                 }
             }
         }
-        let error = ferror(file)
+        let error = unsafe ferror(file)
         if error > 0 {
             throw DataError.unwritableFile
         }

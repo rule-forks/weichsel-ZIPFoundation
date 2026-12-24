@@ -1,302 +1,50 @@
-<img src="https://user-images.githubusercontent.com/1577319/27564151-1d99e3a0-5ad6-11e7-8ab6-417c5b5a3ff2.png" width="489"/>
+# weichsel-ZIPFoundation
 
-[![Swift Package Manager compatible](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)](https://github.com/apple/swift-package-manager)
-[![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
-[![CocoaPods Compatible](https://img.shields.io/cocoapods/v/ZIPFoundation.svg)](https://cocoapods.org/pods/ZIPFoundation)
-[![Platform](https://img.shields.io/badge/Platforms-macOS%20|%20iOS%20|%20tvOS%20|%20watchOS%20|%20visionOS%20|%20Linux-lightgrey.svg)](https://github.com/weichsel/ZIPFoundation)
-[![Twitter](https://img.shields.io/badge/twitter-@weichsel-blue.svg?style=flat)](http://twitter.com/weichsel)
+Building this package gives a work under the AGPL 3.0 (`LICENSE`) or under rule.codes' commercial licence, sold at https://rule.codes.
 
-ZIP Foundation is a library to create, read and modify ZIP archive files.
-It is written in Swift and based on [Apple's libcompression](https://developer.apple.com/documentation/compression) for high performance and energy efficiency.
-To learn more about the performance characteristics of the framework, you can read [this blog post](https://thomas.zoechling.me/journal/2017/07/ZIPFoundation.html).
+A fork of `weichsel/ZIPFoundation`. Not affiliated with `weichsel`.
 
-- [Features](#features)
-- [Requirements](#requirements)
-- [Installation](#installation)
-- [Usage](#usage)
-    - [Zipping Files and Directories](#zipping-files-and-directories)
-    - [Unzipping Archives](#unzipping-archives)
-- [Advanced Usage](#advanced-usage)
-    - [Accessing individual Entries](#accessing-individual-entries)
-    - [Creating Archives](#creating-archives)
-    - [Adding and Removing Entries](#adding-and-removing-entries)
-    - [Closure based Reading and Writing](#closure-based-reading-and-writing)
-    - [In-Memory Archives](#in-memory-archives)    
-    - [Progress Tracking and Cancellation](#progress-tracking-and-cancellation)
-- [Credits](#credits)
-- [License](#license)
+The API of Thomas Zoechling's [ZIPFoundation](https://github.com/weichsel/ZIPFoundation) 0.9.21, over rule.codes.
 
-## Features
+Code that is written against the original builds against this package when its manifest changes the lines below. The module is still `ZIPFoundation`, and the original's own tests pass against it.
 
-- [x] Modern Swift API
-- [x] High Performance Compression and Decompression
-- [x] Large File Support
-- [x] In-Memory Archives
-- [x] Deterministic Memory Consumption
-- [x] Linux compatibility
-- [x] No 3rd party dependencies (on Apple platforms, zlib on Linux)
-- [x] Comprehensive Unit and Performance Test Coverage
-- [x] Complete Documentation
-
-## Requirements
-
-The minimum Apple deployment targets depend on how you integrate ZIP Foundation.
-
-| Integration | iOS | macOS | tvOS | watchOS | visionOS |
-| --- | --- | --- | --- | --- | --- |
-| Swift Package Manager with Swift 6.4 or later, CocoaPods, or the Xcode project (including Carthage) | 15.0 | 12.0 | 15.0 | 9.0 | 1.0 |
-| Swift Package Manager with Swift 5.9 through 6.3 | 12.0 | 10.13 | 12.0 | 5.0 | 1.0 |
-| Swift Package Manager with Swift 5.0 through 5.8 | 9.0 | 10.11 | 9.0 | 2.0 | — |
-
-The repository also includes legacy Swift 4.x package manifests. On Linux, install the zlib development package (`zlib1g-dev` on Debian and Ubuntu). File-backed archives can also be built for Android and Windows with zlib.
-
-## Installation
-
-### Swift Package Manager
-The Swift Package Manager is a dependency manager integrated with the Swift build system. To learn how to use the Swift Package Manager for your project, please read the [official documentation](https://docs.swift.org/swiftpm/documentation/packagemanagerdocs/).
-To add ZIP Foundation as a dependency, you have to add it to the `dependencies` of your `Package.swift` file and refer to that dependency in your `target`.
+| The original's name | What gives it here |
+|---|---|
+| `Data.compress`, `Data.decompress`, and with them every compressed entry | the DEFLATE of rule.codes' [ietf-rfc-1951](https://github.com/rule-codes/ietf-rfc-1951), on every platform. The original uses zlib on Linux and Apple's Compression framework on Apple platforms; this package needs neither |
+| `Data.crc32`, `Entry.checksum` | the CRC-32 of rule.codes' [crc](https://github.com/rule-codes/crc) |
+| `Entry.type` and the permissions in `Entry.fileAttributes` | the Unix mode of rule.codes' [iso-21320](https://github.com/rule-codes/iso-21320) |
+| `Archive`, `Entry`, `FileManager.zipItem`, `FileManager.unzipItem` and `Progress` | the original's code. It works on a file in place, without `async`, and reads archives that the types of iso-21320 refuse: names that are not UTF-8, impossible dates, headers and descriptors that contradict the directory |
 
 ```swift
-// swift-tools-version:6.4
-import PackageDescription
-let package = Package(
-    name: "<Your Product Name>",
-    platforms: [.iOS(.v15), .macOS(.v12), .tvOS(.v15), .watchOS(.v9), .visionOS(.v1)],
-    dependencies: [
-        .package(url: "https://github.com/weichsel/ZIPFoundation.git", .upToNextMinor(from: "0.9.21"))
-    ],
-    targets: [
-        .target(
-            name: "<Your Target Name>",
-            dependencies: [.product(name: "ZIPFoundation", package: "ZIPFoundation")])
-    ]
-)
+// The original
+.package(url: "https://github.com/weichsel/ZIPFoundation.git", .upToNextMinor(from: "0.9.21"))
+.product(name: "ZIPFoundation", package: "ZIPFoundation")
+
+// This fork
+.package(url: "https://github.com/rule-forks/weichsel-ZIPFoundation", branch: "main")
+.product(name: "ZIPFoundation", package: "weichsel-ZIPFoundation")
 ```
 
-After adding the dependency, you can fetch the library with:
-
-```bash
-$ swift package resolve
-```
-
-### Carthage
-
-[Carthage](https://github.com/Carthage/Carthage) is a decentralized dependency manager.  
-Installation instructions can be found in the project's [README file](https://github.com/Carthage/Carthage#installing-carthage).
-
-To integrate ZIPFoundation into your Xcode project using Carthage, you have to add it to your `Cartfile`:
-
-```ogdl
-github "weichsel/ZIPFoundation" ~> 0.9.21
-```
-
-After adding ZIPFoundation to the `Cartfile`, you have to fetch the sources by running:
-
-```bash
-carthage update --no-build
-```
-
-The fetched project has to be integrated into your workspace by dragging `ZIPFoundation.xcodeproj` to Xcode's Project Navigator. (See [official Carthage docs](https://github.com/Carthage/Carthage#adding-frameworks-to-an-application).)
-
-### CocoaPods
-
-CocoaPods is a dependency manager for Objective-C and Swift.  
-To learn more about setting up your project for CocoaPods, please refer to the [official documentation](https://cocoapods.org/#install).  
-To integrate ZIP Foundation into your Xcode project using CocoaPods, you have to add it to your project's `Podfile`:
-
-```ruby
-source 'https://github.com/CocoaPods/Specs.git'
-platform :ios, '15.0'
-use_frameworks!
-target '<Your Target Name>' do
-    pod 'ZIPFoundation', '~> 0.9.21'
-end
-```
-
-Afterwards, run the following command:
-
-```bash
-$ pod install
-```
-
-## Usage
-ZIP Foundation provides two high level methods to zip and unzip items. Both are implemented as extension of `FileManager`.  
-The functionality of those methods is modeled after the behavior of the Archive Utility in macOS.  
-
-### Zipping Files and Directories
-To zip a single file you simply pass a file URL representing the item you want to zip and a destination URL to `FileManager.zipItem(at sourceURL: URL, to destinationURL: URL)`:
+On Apple platforms the manifest also declares at least version 27 for each platform it builds for, because this package does:
 
 ```swift
-let fileManager = FileManager()
-let currentWorkingPath = fileManager.currentDirectoryPath
-var sourceURL = URL(fileURLWithPath: currentWorkingPath)
-sourceURL.appendPathComponent("file.txt")
-var destinationURL = URL(fileURLWithPath: currentWorkingPath)
-destinationURL.appendPathComponent("archive.zip")
-do {
-    try fileManager.zipItem(at: sourceURL, to: destinationURL)
-} catch {
-    print("Creation of ZIP archive failed with error:\(error)")
-}
+platforms: [.macOS("27.0"), .iOS("27.0")]
 ```
 
-By default, archives are created without any compression. To create compressed ZIP archives, the optional `compressionMethod` parameter has to be set to `.deflate`.  
-The same method also accepts URLs that represent directory items. In that case, `zipItem` adds the directory content of `sourceURL` to the archive.  
-By default, a root directory entry named after the `lastPathComponent` of the `sourceURL` is added to the destination archive.  If you don't want to preserve the parent directory of the source in your archive, you can pass `shouldKeepParent: false`.
+SwiftPM names a package by the last part of its URL, so the `package:` name changes in every product the manifest takes from it. A target that takes the original by the name `"ZIPFoundation"` alone also changes to `.product(…)` as above: SwiftPM accepts the short name only where the package has the product's name.
 
-### Unzipping Archives
-To unzip existing archives, you can use `FileManager.unzipItem(at sourceURL: URL, to destinationURL: URL)`.  
-This recursively extracts all entries within the archive to the destination URL:
+Where another dependency still takes the original, the root package also sets a mirror, with the original's URL exactly as that dependency writes it, `.git` included:
 
-```swift
-let fileManager = FileManager()
-let currentWorkingPath = fileManager.currentDirectoryPath
-var sourceURL = URL(fileURLWithPath: currentWorkingPath)
-sourceURL.appendPathComponent("archive.zip")
-var destinationURL = URL(fileURLWithPath: currentWorkingPath)
-destinationURL.appendPathComponent("directory")
-do {
-    try fileManager.createDirectory(at: destinationURL, withIntermediateDirectories: true, attributes: nil)
-    try fileManager.unzipItem(at: sourceURL, to: destinationURL)
-} catch {
-    print("Extraction of ZIP archive failed with error:\(error)")
-}
+```sh
+swift package config set-mirror --original https://github.com/weichsel/ZIPFoundation.git --mirror https://github.com/rule-forks/weichsel-ZIPFoundation
 ```
 
-## Advanced Usage
-ZIP Foundation also allows you to individually access specific entries without the need to extract the whole archive. Additionally it comes with the ability to incrementally update archive contents.
+This works for a dependency that writes `.product(name: "ZIPFoundation", package: "ZIPFoundation")`. It does not work for one that writes `"ZIPFoundation"` alone, because SwiftPM then finds no package of that name; that dependency must change its manifest first. Without a mirror SwiftPM refuses two packages with the same module.
 
-### Accessing individual Entries
-To gain access to specific ZIP entries, you have to initialize an `Archive` object with a file URL that represents an existing archive. After doing that, entries can be retrieved via their relative path. `Archive` conforms to `Sequence` and therefore supports subscripting:
+Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. The original also builds with older versions of Swift, and for Android and Windows; those are not checked here. CocoaPods, Carthage and the Xcode project of the original are not part of this fork.
 
-```swift
-let fileManager = FileManager()
-let currentWorkingPath = fileManager.currentDirectoryPath
-var archiveURL = URL(fileURLWithPath: currentWorkingPath)
-archiveURL.appendPathComponent("archive.zip")
-let archive = try Archive(url: archiveURL, accessMode: .read)
-guard let entry = archive["file.txt"] else {
-    return
-}
-var destinationURL = URL(fileURLWithPath: currentWorkingPath)
-destinationURL.appendPathComponent("out.txt")
-do {
-    try archive.extract(entry, to: destinationURL)
-} catch {
-    print("Extracting entry from archive failed with error:\(error)")
-}
-```
-
-The `bufferSize` parameter controls how much data `extract` processes at a time. When extracting a single entry to disk, the caller chooses and validates its destination URL. Use `FileManager.unzipItem(at:to:)` to extract an entire archive with destination containment checks.
-
-### Creating Archives
-To create a new `Archive`, pass in a non-existing file URL and `AccessMode.create`.
-
-```swift
-let fileManager = FileManager()
-let currentWorkingPath = fileManager.currentDirectoryPath
-var archiveURL = URL(fileURLWithPath: currentWorkingPath)
-archiveURL.appendPathComponent("newArchive.zip")
-let archive = try Archive(url: archiveURL, accessMode: .create)
-```
-
-### Adding and Removing Entries
-You can add or remove entries to/from archives that have been opened with `.create` or `.update` `AccessMode`.
-To add an entry from an existing file, you can pass a relative path and a base URL to `addEntry`. The relative path identifies the 
-entry within the ZIP archive. The relative path and the base URL must form an absolute file URL that points to the file you want to add to
-the archive:
-
-```swift
-let fileManager = FileManager()
-let currentWorkingPath = fileManager.currentDirectoryPath
-var archiveURL = URL(fileURLWithPath: currentWorkingPath)
-archiveURL.appendPathComponent("archive.zip")
-let archive = try Archive(url: archiveURL, accessMode: .update)
-var fileURL = URL(fileURLWithPath: currentWorkingPath)
-fileURL.appendPathComponent("file.txt")
-do {
-    try archive.addEntry(with: fileURL.lastPathComponent, relativeTo: fileURL.deletingLastPathComponent())
-} catch {
-    print("Adding entry to ZIP archive failed with error:\(error)")
-}
-```
-
-Alternatively, the `addEntry(with path: String, fileURL: URL)` method can be used to add files that are _not_ sharing a common base directory. 
-The `fileURL` parameter must contain an absolute file URL that points to a file, symlink or directory on an arbitrary file system location.
-
-The `addEntry` method accepts several optional parameters that allow you to control compression, memory consumption and file attributes.  
-You can find detailed information about that parameters in the method's documentation.
-
-To remove an entry, pass it to `Archive.remove(_:)`:
-
-```swift
-guard let entry = archive["file.txt"] else {
-    return
-}
-do {
-    try archive.remove(entry)
-} catch {
-    print("Removing entry from ZIP archive failed with error:\(error)")
-}
-```
-
-### Closure based Reading and Writing
-ZIP Foundation also allows you to consume ZIP entry contents without writing them to the file system. 
-The `extract` method accepts a closure of type `Consumer`. This closure is called during extraction until the contents of an entry are exhausted:  
-
-```swift
-try archive.extract(entry, consumer: { (data) in
-    print(data.count)
-})
-```   
-The `data` passed into the closure contains chunks of the current entry. You can control the chunk size of the entry by providing the optional `bufferSize` parameter.
-
-You can also add entries from an in-memory data source. To do this you have to provide a closure of type `Provider` to the `addEntry` method:
-
-```swift
-let string = "abcdefghijkl"
-guard let data = string.data(using: .utf8) else { return }
-try? archive.addEntry(with: "fromMemory.txt", type: .file, uncompressedSize: Int64(data.count), bufferSize: 4, provider: { (position, size) -> Data in
-    // This will be called until `data` is exhausted (3x in this case).
-    return data.subdata(in: Data.Index(position)..<Int(position)+size)
-})
-```
-The closure is called until enough data has been provided to create an entry of `uncompressedSize`. The closure receives `position` and `size` arguments 
-so that you can manage the state of your data source.
-
-### In-Memory Archives
-In-memory archives are available on Apple platforms and Linux when compiling in Swift 5 language mode or later.
-This allows creation or extraction of archives that only reside in RAM. One use case for this functionality is dynamic creation of ZIP archives that are later sent to a client - without performing any disk IO.  
-
-To work with in-memory archives the `init(data: Data, accessMode: AccessMode)` initializer must be used.  
-To _read_ or _update_ an in-memory archive, the passed-in `data` must contain a representation of a valid ZIP archive.  
-To _create_ an in-memory archive, the `data` parameter can be omitted:
-
-```swift
-let string = "Some string!"
-let archive = try Archive(accessMode: .create)
-guard let data = string.data(using: .utf8) else { return }
-try archive.addEntry(with: "inMemory.txt", type: .file, uncompressedSize: Int64(data.count), bufferSize: 4, provider: { (position, size) -> Data in
-    return data.subdata(in: Data.Index(position)..<Int(position)+size)
-})
-let archiveData = archive.data
-```
-
-### Progress Tracking and Cancellation
-All `Archive` operations take an optional `progress` parameter. By passing in an instance of [Progress](https://developer.apple.com/documentation/foundation/progress), you indicate that
-you want to track the progress of the current ZIP operation. ZIP Foundation automatically configures the `totalUnitCount` of the `progress` object and continuously updates its `completedUnitCount`.  
-To get notifications about the completed work of the current operation, you can attach a Key-Value Observer to the `fractionCompleted` property of your `progress` object.  
-The ZIP Foundation `FileManager` extension methods also accept optional `progress` parameters. `zipItem` and `unzipItem` both automatically create a hierarchy of progress objects that reflect the progress of all items contained in a directory or an archive that contains multiple items.  
-
-The [cancel()](https://developer.apple.com/documentation/foundation/progress/1413832-cancel) method of `Progress` can be used to terminate an unfinished ZIP operation. In case of cancelation, the current operation throws an `ArchiveError.cancelledOperation` exception. 
-
-## Credits
-
-ZIP Foundation is written and maintained by [Thomas Zoechling](http://thomas.zoechling.me).  
-Twitter: [@weichsel](https://twitter.com/weichsel).
-
+No rule.codes package depends on this one.
 
 ## License
 
-ZIP Foundation is released under the MIT License.  
-See [LICENSE](https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE) for details.
+This package's own code is under AGPL 3.0 only, in `LICENSE`. rule.codes sells a commercial licence for it at https://rule.codes. The names, the tests and the code marked above as the original's are Thomas Zoechling's and the ZIP Foundation project authors', under the MIT licence in `LICENSE-MIT`. Each file that comes from the original keeps its header.

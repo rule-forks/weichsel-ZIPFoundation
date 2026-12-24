@@ -43,6 +43,8 @@ This works for a dependency that writes `.product(name: "ZIPFoundation", package
 
 Name the branch `main`: there are no version tags until rule.codes' packages have theirs. It builds with Swift 6.4 for Linux and for macOS, iOS, tvOS, watchOS and visionOS 27. The original also builds with older versions of Swift, and for Android and Windows; those are not checked here. CocoaPods, Carthage and the Xcode project of the original are not part of this fork.
 
+DEFLATE and the checksum are Swift code here, which a debug build does not optimize: there they take many times as long as the original's zlib. A release build has no such gap.
+
 No rule.codes package depends on this one.
 
 ## License

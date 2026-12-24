@@ -200,9 +200,9 @@ extension FileManager {
 
     #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
         func setSymlinkPermissions(_ posixPermissions: NSNumber, ofItemAtURL url: URL) throws {
-            let fileSystemRepresentation = self.fileSystemRepresentation(withPath: url.path)
+            let fileSystemRepresentation = unsafe self.fileSystemRepresentation(withPath: url.path)
             let modeT = posixPermissions.uint16Value
-            guard lchmod(fileSystemRepresentation, mode_t(modeT)) == 0 else {
+            guard unsafe lchmod(fileSystemRepresentation, mode_t(modeT)) == 0 else {
                 throw POSIXError(errno, path: url.path)
             }
         }

@@ -147,7 +147,7 @@ extension URL {
                 let directoryPath = "/" + prefix[...index].joined(separator: "/")
                 var candidate = stat()
                 var directory = stat()
-                guard lstat(candidatePath, &candidate) == 0, lstat(directoryPath, &directory) == 0,
+                guard unsafe lstat(candidatePath, &candidate) == 0, unsafe lstat(directoryPath, &directory) == 0,
                     (candidate.st_mode & S_IFMT) == S_IFDIR, (directory.st_mode & S_IFMT) == S_IFDIR,
                     candidate.st_dev == directory.st_dev, candidate.st_ino == directory.st_ino
                 else { return false }

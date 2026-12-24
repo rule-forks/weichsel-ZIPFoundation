@@ -31,7 +31,7 @@ extension Archive {
                 let cookie = unsafe Unmanaged.passRetained(self)
                 #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS)
                     guard
-                        let result = mode.isWritable
+                        let result = unsafe mode.isWritable
                             ? funopen(cookie.toOpaque(), readStub, writeStub, seekStub, closeStub)
                             : funopen(cookie.toOpaque(), readStub, nil, seekStub, closeStub)
                     else { throw MemoryFileError.invalidMemoryFile }
@@ -114,8 +114,8 @@ extension Archive {
             _ bytePtr: UnsafeMutablePointer<Int8>?,
             _ count: Int32
         ) -> Int32 {
-            guard let cookie, let bytePtr else { return 0 }
-            return Int32(
+            guard let cookie = unsafe cookie, let bytePtr = unsafe bytePtr else { return 0 }
+            return unsafe Int32(
                 fileFromCookie(cookie: cookie).readData(
                     buffer: UnsafeMutableRawBufferPointer(start: bytePtr, count: Int(count))
                 )
@@ -127,8 +127,8 @@ extension Archive {
             _ bytePtr: UnsafePointer<Int8>?,
             _ count: Int32
         ) -> Int32 {
-            guard let cookie, let bytePtr else { return 0 }
-            return Int32(
+            guard let cookie = unsafe cookie, let bytePtr = unsafe bytePtr else { return 0 }
+            return unsafe Int32(
                 fileFromCookie(cookie: cookie).writeData(
                     buffer: UnsafeRawBufferPointer(start: bytePtr, count: Int(count))
                 )
@@ -140,8 +140,8 @@ extension Archive {
             _ offset: fpos_t,
             _ whence: Int32
         ) -> fpos_t {
-            guard let cookie else { return 0 }
-            return fpos_t(fileFromCookie(cookie: cookie).seek(offset: Int(offset), whence: whence))
+            guard let cookie = unsafe cookie else { return 0 }
+            return unsafe fpos_t(fileFromCookie(cookie: cookie).seek(offset: Int(offset), whence: whence))
         }
 
     #else

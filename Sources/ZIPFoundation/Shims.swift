@@ -19,19 +19,27 @@
     typealias suseconds_t = Int32
 
     func timegm(_ time: UnsafeMutablePointer<tm>) -> time_t {
-        return _mkgmtime(time)
+        return unsafe _mkgmtime(time)
     }
 
     func fseeko(_ stream: UnsafeMutablePointer<FILE>, _ offset: Int64, _ whence: Int32) -> Int32 {
-        return _fseeki64(stream, offset, whence)
+        return unsafe _fseeki64(stream, offset, whence)
     }
 
     func ftello(_ stream: UnsafeMutablePointer<FILE>) -> Int64 {
-        return _ftelli64(stream)
+        return unsafe _ftelli64(stream)
     }
 
     func ftruncate(_ descriptor: Int32, _ length: Int64) -> Int32 {
         return _chsize_s(descriptor, length) == 0 ? 0 : -1
+    }
+
+    func fopen(_ path: UnsafePointer<CChar>, _ mode: UnsafePointer<CChar>) -> UnsafeMutablePointer<FILE>? {
+        return unsafe _fsopen(path, mode, 0x40)
+    }
+
+    func fileno(_ stream: UnsafeMutablePointer<FILE>) -> Int32 {
+        return unsafe _fileno(stream)
     }
 
 #endif

@@ -16,31 +16,43 @@ import Foundation
 
 extension Date {
 
+    private var universalTimeFields: (year: Int32, month: Int32, day: Int32, hour: Int32, minute: Int32, second: Int32)? {
+        var time = time_t(self.timeIntervalSince1970)
+        #if os(Windows)
+            var fields = tm()
+            guard unsafe gmtime_s(&fields, &time) == 0 else { return nil }
+        #else
+            guard let pointer = unsafe gmtime(&time) else { return nil }
+            let fields = unsafe pointer.pointee
+        #endif
+        return unsafe (
+            fields.tm_year, fields.tm_mon, fields.tm_mday, fields.tm_hour, fields.tm_min, fields.tm_sec
+        )
+    }
+
     var fileModificationDateTime: (UInt16, UInt16) {
         return (self.fileModificationDate, self.fileModificationTime)
     }
 
     var fileModificationDate: UInt16 {
-        var time = time_t(self.timeIntervalSince1970)
-        guard let unixTime = unsafe gmtime(&time) else {
+        guard let unixTime = self.universalTimeFields else {
             return 0
         }
-        var year = unsafe unixTime.pointee.tm_year + 1900
+        var year = unixTime.year + 1900
         year = year >= 1980 ? year : 1980
         year = year <= 2099 ? year : 2099
-        let month = unsafe unixTime.pointee.tm_mon + 1
-        let day = unsafe unixTime.pointee.tm_mday
+        let month = unixTime.month + 1
+        let day = unixTime.day
         return (UInt16)(day + ((month) * 32) + ((year - 1980) * 512))
     }
 
     var fileModificationTime: UInt16 {
-        var time = time_t(self.timeIntervalSince1970)
-        guard let unixTime = unsafe gmtime(&time) else {
+        guard let unixTime = self.universalTimeFields else {
             return 0
         }
-        let hour = unsafe unixTime.pointee.tm_hour
-        let minute = unsafe unixTime.pointee.tm_min
-        let second = unsafe unixTime.pointee.tm_sec
+        let hour = unixTime.hour
+        let minute = unixTime.minute
+        let second = unixTime.second
         return (UInt16)((second / 2) + (minute * 32) + (hour * 2048))
     }
 

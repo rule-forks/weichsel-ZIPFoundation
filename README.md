@@ -12,8 +12,8 @@ Code that is written against the original builds against this package when its m
 |---|---|
 | `Data.compress`, `Data.decompress`, and with them every compressed entry | the DEFLATE of rule.codes' [ietf-rfc-1951](https://github.com/rule-codes/ietf-rfc-1951), on every platform. The original uses zlib on Linux and Apple's Compression framework on Apple platforms; this package needs neither |
 | `Data.crc32`, `Entry.checksum` | the CRC-32 of rule.codes' [crc](https://github.com/rule-codes/crc) |
-| `Entry.type` and the permissions in `Entry.fileAttributes` | the Unix mode of rule.codes' [iso-21320](https://github.com/rule-codes/iso-21320) |
-| `Archive`, `Entry`, `FileManager.zipItem`, `FileManager.unzipItem` and `Progress` | the original's code. It works on a file in place, without `async`, and reads archives that the types of iso-21320 refuse: names that are not UTF-8, impossible dates, headers and descriptors that contradict the directory |
+| `Entry.type` and the permissions in `Entry.fileAttributes` | the Unix mode of rule.codes' [iso-21320-1](https://github.com/rule-codes/iso-21320-1) |
+| `Archive`, `Entry`, `FileManager.zipItem`, `FileManager.unzipItem` and `Progress` | the original's code. It works on a file in place, without `async`, and reads archives that the types of iso-21320-1 refuse: names that are not UTF-8, impossible dates, headers and descriptors that contradict the directory |
 
 ```swift
 // The original

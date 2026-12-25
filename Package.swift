@@ -25,7 +25,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
         .package(url: "https://github.com/rule-codes/crc", branch: "main"),
         .package(url: "https://github.com/rule-codes/ietf-rfc-1951", branch: "main"),
-        .package(url: "https://github.com/rule-codes/iso-21320", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-21320-1", branch: "main"),
     ],
     targets: [
         .target(
@@ -34,7 +34,7 @@ let package = Package(
                 .product(name: "Byte", package: "byte"),
                 .product(name: "CRC", package: "crc"),
                 .product(name: "IETF RFC 1951", package: "ietf-rfc-1951"),
-                .product(name: "ISO 21320", package: "iso-21320"),
+                .product(name: "ISO 21320-1", package: "iso-21320-1"),
             ],
             resources: resources
         ),

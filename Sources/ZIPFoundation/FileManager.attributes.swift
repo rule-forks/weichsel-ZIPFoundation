@@ -9,7 +9,7 @@
 //
 
 public import Foundation
-import ISO_21320
+import ISO_21320_1
 
 #if canImport(Android)
     import Android
@@ -254,20 +254,20 @@ extension FileManager {
         let defaultPermissions = entryType == .directory ? defaultDirectoryPermissions : defaultFilePermissions
         guard osType == .unix || osType == .osx else { return defaultPermissions }
 
-        let mode = ISO.`21320`.Mode(rawValue: UInt16(externalFileAttributes >> 16))
+        let mode = ISO.`21320`.`1`.Mode(rawValue: UInt16(externalFileAttributes >> 16))
         let isMarkedAsFile = entryType == .directory && mode.kind == .file
         let permissions = mode.permissions | (isMarkedAsFile ? (mode.permissions & 0o444) >> 2 : 0)
         return permissions == 0 ? defaultPermissions : permissions
     }
 
     class func externalFileAttributesForEntry(of type: Entry.EntryType, permissions: UInt16) -> UInt32 {
-        let kind: ISO.`21320`.Mode.Kind
+        let kind: ISO.`21320`.`1`.Mode.Kind
         switch type {
         case .file: kind = .file
         case .directory: kind = .directory
         case .symlink: kind = .symbolicLink
         }
-        return UInt32(externalAttributes: ISO.`21320`.Mode(kind: kind, permissions: 0)) | UInt32(permissions) << 16
+        return UInt32(externalAttributes: ISO.`21320`.`1`.Mode(kind: kind, permissions: 0)) | UInt32(permissions) << 16
     }
 
     #if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS) || os(Linux) || os(Android)
@@ -320,7 +320,7 @@ extension FileManager {
             let entryFileSystemRepresentation = unsafe fileManager.fileSystemRepresentation(withPath: url.path)
             var fileStat = stat()
             unsafe lstat(entryFileSystemRepresentation, &fileStat)
-            return Entry.EntryType(mode: ISO.`21320`.Mode(rawValue: UInt16(truncatingIfNeeded: fileStat.st_mode)))
+            return Entry.EntryType(mode: ISO.`21320`.`1`.Mode(rawValue: UInt16(truncatingIfNeeded: fileStat.st_mode)))
         }
     #elseif os(Windows)
 

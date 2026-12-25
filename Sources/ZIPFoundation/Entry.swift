@@ -9,7 +9,7 @@
 //
 
 public import Foundation
-import ISO_21320
+import ISO_21320_1
 
 #if canImport(CoreFoundation)
     import CoreFoundation
@@ -24,7 +24,7 @@ public struct Entry: Equatable {
         case directory
         case symlink
 
-        init(mode: ISO.`21320`.Mode) {
+        init(mode: ISO.`21320`.`1`.Mode) {
             switch mode.kind {
             case .directory: self = .directory
             case .symbolicLink: self = .symlink
@@ -100,8 +100,8 @@ public struct Entry: Equatable {
         var usesDataDescriptor: Bool { return (self.generalPurposeBitFlag & (1 << 3)) != 0 }
         var usesUTF8PathEncoding: Bool { return (self.generalPurposeBitFlag & (1 << 11)) != 0 }
         var isEncrypted: Bool { return (self.generalPurposeBitFlag & (1 << 0)) != 0 }
-        var mode: ISO.`21320`.Mode {
-            return ISO.`21320`.Mode(rawValue: UInt16(truncatingIfNeeded: self.externalFileAttributes >> 16))
+        var mode: ISO.`21320`.`1`.Mode {
+            return ISO.`21320`.`1`.Mode(rawValue: UInt16(truncatingIfNeeded: self.externalFileAttributes >> 16))
         }
         var isZIP64: Bool {
             return UInt8(truncatingIfNeeded: self.versionNeededToExtract) >= 45 || zip64ExtendedInformation != nil

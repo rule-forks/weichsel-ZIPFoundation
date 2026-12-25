@@ -143,7 +143,7 @@ enum Reading {
             said = "refused \(Folder.described(error))"
         }
         let omits = !input.leftovers && said != "unzipped"
-        return "\(said) progress \(progress.completedUnitCount)/\(progress.totalUnitCount)\n\(Folder.tree(out) { _ in omits })"
+        return "\(said) progress \(omits ? "-" : "\(progress.completedUnitCount)")/\(progress.totalUnitCount)\n\(Folder.tree(out) { _ in omits })"
     }
 }
 

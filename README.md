@@ -47,9 +47,11 @@ DEFLATE and the checksum are Swift code here, which a debug build does not optim
 
 ## What differs from the original
 
-`Tests/Same Input` gives this package and the original the same input. It finds one difference:
+`Tests/Same Input` gives this package and the original the same input. It finds three differences:
 
-- input `what a refused extraction has written`: both refuse the damaged entry, but have given the consumer or written to the file different numbers of its bytes by then. rule.codes' DEFLATE refuses a distance or a length as soon as the bits read make it impossible; the original's zlib and Apple's Compression notice the fault at another byte.
+- input `what a refused extraction has written`: both refuse the damaged entry, but have given the consumer or written to the file different numbers of its bytes by then, and `Progress` counts those bytes. rule.codes' DEFLATE refuses a distance or a length as soon as the bits read make it impossible; the original's zlib and Apple's Compression notice the fault at another byte.
+- input `a stored block whose two lengths disagree` on macOS: RFC 1951 (3.2.4) writes the length of a stored block twice, the second time as its complement. Where the two disagree the stream is damaged, and this package refuses it, as zlib and the original on Linux do. Apple's Compression, which the original uses on Apple platforms, does not compare them and gives the bytes.
+- input `a dynamic block whose code lengths form no code` on macOS: RFC 1951 (3.2.2 and 3.2.7) builds each Huffman code of a block from the lengths of its codes, for at most 286 literals and lengths. Lengths that give more codes than there is room for, or leave codes without a symbol, form no such code. This package refuses the block, as zlib and the original on Linux do; Apple's Compression decodes it to bytes that nobody wrote.
 
 No rule.codes package depends on this one.
 

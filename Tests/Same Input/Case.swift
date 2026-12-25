@@ -4,14 +4,21 @@ import ZIPFoundation
 /// Everything one numbered input holds. All of it comes from the seeded generator, and no library makes any of it.
 struct Case {
     let bytes: Data
-    let stream: Data
+    var stream: Data
     let buffer: Int
     let skips: Bool
-    let archive: Data
+    var archive: Data
     let steps: [Step]
     let inMemory: Bool
-    /// Whether the size and bytes of a file that a refused extraction left are compared.
+    /// Whether what a refused extraction left is compared: the size and bytes of the file, and the progress it reported.
     var leftovers = true
+
+    func mended(_ fault: Mending.Fault) -> Case {
+        var input = self
+        input.stream = Mending.stream(stream, fault)
+        input.archive = Mending.archive(archive, fault)
+        return input
+    }
 
     struct Item {
         let path: String

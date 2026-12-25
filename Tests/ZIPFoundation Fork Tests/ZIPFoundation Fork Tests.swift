@@ -103,6 +103,23 @@ extension `ZIPFoundation Fork Tests` {
     }
 
     @Test
+    func `the whole buffers filled before a fault are given, as the original gives them`() {
+        // A stored block of 200 bytes, then a block of the reserved type.
+        let stream = Data([0x00, 200, 0, 55, 0xFF]) + Self.text(count: 200) + Data([0x07])
+        var taken = Data()
+
+        #expect(throws: (any Error).self) {
+            _ = try Data.decompress(
+                size: Int64(stream.count),
+                bufferSize: 64,
+                skipCRC32: false,
+                provider: { _, _ in stream }
+            ) { taken.append($0) }
+        }
+        #expect(taken == Self.text(count: 192))
+    }
+
+    @Test
     func `an archive in memory keeps the kind, permissions and date of its entries`() throws {
         let archive = try Archive(accessMode: .create)
         let date = Date(timeIntervalSince1970: 1_700_000_000)

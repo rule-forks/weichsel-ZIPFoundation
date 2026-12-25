@@ -45,6 +45,12 @@ Name the branch `main`: there are no version tags until rule.codes' packages hav
 
 DEFLATE and the checksum are Swift code here, which a debug build does not optimize: there they take many times as long as the original's zlib. A release build has no such gap.
 
+## What differs from the original
+
+`Tests/Same Input` gives this package and the original the same input. It finds one difference:
+
+- input `what a refused extraction has written`: both refuse the damaged entry, but have given the consumer or written to the file different numbers of its bytes by then. rule.codes' DEFLATE refuses a distance or a length as soon as the bits read make it impossible; the original's zlib and Apple's Compression notice the fault at another byte.
+
 No rule.codes package depends on this one.
 
 ## License

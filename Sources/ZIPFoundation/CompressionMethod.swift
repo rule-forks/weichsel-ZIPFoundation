@@ -23,11 +23,6 @@ public typealias Consumer = (_ data: Data) throws -> Void
 public typealias Provider = (_ position: Int64, _ size: Int) throws -> Data
 
 extension Data {
-    enum CompressionError: Swift.Error {
-        case invalidStream
-        case corruptedData
-    }
-
     public func crc32(checksum: CRC32) -> CRC32 {
         var crc = CRC<UInt32>(.v42, resuming: checksum)
         unsafe self.withUnsafeBytes { unsafe crc.update($0) }
@@ -110,6 +105,7 @@ extension Data {
                     do {
                         try unsafe decompressor.update(input.prefix(self.decompressionStep), into: &output)
                     } catch {
+                        try self.deliver(&output, bufferSize: bufferSize, isFlushed: false, to: process)
                         throw CompressionError.corruptedData
                     }
                     unsafe input = unsafe input.dropFirst(self.decompressionStep)

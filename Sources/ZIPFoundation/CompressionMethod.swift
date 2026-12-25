@@ -103,7 +103,8 @@ extension Data {
                 var input = unsafe bytes.bindMemory(to: Byte.self)[...]
                 while unsafe input.isEmpty == false, decompressor.isFinished == false {
                     do {
-                        try unsafe decompressor.update(input.prefix(self.decompressionStep), into: &output)
+                        let step = unsafe UnsafeBufferPointer(rebasing: input.prefix(self.decompressionStep))
+                        try unsafe decompressor.update(step, into: &output)
                     } catch {
                         try self.deliver(&output, bufferSize: bufferSize, isFlushed: false, to: process)
                         throw CompressionError.corruptedData

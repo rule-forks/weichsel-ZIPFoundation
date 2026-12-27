@@ -41,7 +41,7 @@ extension Archive {
                 endOfCentralDirectoryRecord: EndOfCentralDirectoryRecord,
                 zip64EndOfCentralDirectory: ZIP64EndOfCentralDirectory?
             ) {
-                self.file = file
+                unsafe self.file = unsafe file
                 self.endOfCentralDirectoryRecord = endOfCentralDirectoryRecord
                 self.zip64EndOfCentralDirectory = zip64EndOfCentralDirectory
             }

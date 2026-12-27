@@ -22,6 +22,7 @@
         return unsafe _mkgmtime(time)
     }
 
+    @discardableResult
     func fseeko(_ stream: UnsafeMutablePointer<FILE>, _ offset: Int64, _ whence: Int32) -> Int32 {
         return unsafe _fseeki64(stream, offset, whence)
     }
@@ -30,6 +31,7 @@
         return unsafe _ftelli64(stream)
     }
 
+    @discardableResult
     func ftruncate(_ descriptor: Int32, _ length: Int64) -> Int32 {
         return _chsize_s(descriptor, length) == 0 ? 0 : -1
     }

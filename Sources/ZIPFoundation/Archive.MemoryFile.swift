@@ -8,7 +8,11 @@
 //  See https://github.com/weichsel/ZIPFoundation/blob/main/LICENSE for license information.
 //
 
-public import Foundation
+#if os(macOS) || os(iOS) || os(tvOS) || os(visionOS) || os(watchOS) || os(Linux)
+    public import Foundation
+#else
+    import Foundation
+#endif
 
 extension Archive {
     var isMemoryArchive: Bool { return self.url.scheme == memoryURLScheme }

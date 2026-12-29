@@ -21,13 +21,14 @@ extension Date {
         #if os(Windows)
             var fields = tm()
             guard unsafe gmtime_s(&fields, &time) == 0 else { return nil }
+            return (fields.tm_year, fields.tm_mon, fields.tm_mday, fields.tm_hour, fields.tm_min, fields.tm_sec)
         #else
             guard let pointer = unsafe gmtime(&time) else { return nil }
             let fields = unsafe pointer.pointee
+            return unsafe (
+                fields.tm_year, fields.tm_mon, fields.tm_mday, fields.tm_hour, fields.tm_min, fields.tm_sec
+            )
         #endif
-        return unsafe (
-            fields.tm_year, fields.tm_mon, fields.tm_mday, fields.tm_hour, fields.tm_min, fields.tm_sec
-        )
     }
 
     var fileModificationDateTime: (UInt16, UInt16) {
@@ -60,15 +61,29 @@ extension Date {
         var msdosDateTime = Int(dateTime.0)
         msdosDateTime <<= 16
         msdosDateTime |= Int(dateTime.1)
-        var unixTime = unsafe tm()
-        unsafe unixTime.tm_sec = Int32((msdosDateTime & 31) * 2)
-        unsafe unixTime.tm_min = Int32((msdosDateTime >> 5) & 63)
-        unsafe unixTime.tm_hour = Int32((Int(dateTime.1) >> 11) & 31)
-        unsafe unixTime.tm_mday = Int32((msdosDateTime >> 16) & 31)
-        unsafe unixTime.tm_mon = Int32((msdosDateTime >> 21) & 15)
-        unsafe unixTime.tm_mon -= 1
-        unsafe unixTime.tm_year = Int32(1980 + (msdosDateTime >> 25))
-        unsafe unixTime.tm_year -= 1900
+        let second = Int32((msdosDateTime & 31) * 2)
+        let minute = Int32((msdosDateTime >> 5) & 63)
+        let hour = Int32((Int(dateTime.1) >> 11) & 31)
+        let day = Int32((msdosDateTime >> 16) & 31)
+        let month = Int32((msdosDateTime >> 21) & 15) - 1
+        let year = Int32(1980 + (msdosDateTime >> 25)) - 1900
+        #if os(Windows)
+            var unixTime = tm()
+            unixTime.tm_sec = second
+            unixTime.tm_min = minute
+            unixTime.tm_hour = hour
+            unixTime.tm_mday = day
+            unixTime.tm_mon = month
+            unixTime.tm_year = year
+        #else
+            var unixTime = unsafe tm()
+            unsafe unixTime.tm_sec = second
+            unsafe unixTime.tm_min = minute
+            unsafe unixTime.tm_hour = hour
+            unsafe unixTime.tm_mday = day
+            unsafe unixTime.tm_mon = month
+            unsafe unixTime.tm_year = year
+        #endif
         let time = unsafe timegm(&unixTime)
         self = Date(timeIntervalSince1970: TimeInterval(time))
     }

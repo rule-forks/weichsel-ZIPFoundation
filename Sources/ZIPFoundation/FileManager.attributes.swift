@@ -327,7 +327,7 @@ extension FileManager {
         class func permissionsForItem(at URL: URL) throws -> UInt16 {
             let fileManager = FileManager()
             var isDir: ObjCBool = false
-            _ = fileManager.fileExists(atPath: URL.path, isDirectory: &isDir)
+            _ = unsafe fileManager.fileExists(atPath: URL.path, isDirectory: &isDir)
             return isDir.boolValue ? defaultDirectoryPermissions : defaultFilePermissions
         }
 
@@ -346,7 +346,7 @@ extension FileManager {
                 throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: url.path])
             }
             var isDir: ObjCBool = false
-            _ = fileManager.fileExists(atPath: url.path, isDirectory: &isDir)
+            _ = unsafe fileManager.fileExists(atPath: url.path, isDirectory: &isDir)
             if isDir.boolValue { return 0 }
             let attrs = try fileManager.attributesOfItem(atPath: url.path)
             guard let size = attrs[.size] as? NSNumber else {
@@ -361,7 +361,7 @@ extension FileManager {
                 throw CocoaError(.fileReadNoSuchFile, userInfo: [NSFilePathErrorKey: url.path])
             }
             var isDir: ObjCBool = false
-            _ = fileManager.fileExists(atPath: url.path, isDirectory: &isDir)
+            _ = unsafe fileManager.fileExists(atPath: url.path, isDirectory: &isDir)
             return isDir.boolValue ? .directory : .file
         }
     #endif
